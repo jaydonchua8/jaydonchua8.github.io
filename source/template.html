@@ -91,13 +91,14 @@
         <li><span class="t">Live crawl</span><span class="d">I ran it on 200 listings in Coinbase's Bazaar index. 22% failed a check, and 2 served paid content for free.</span></li>
       </ul>
       <p><a href="https://github.com/jaydonchua8/x402-conform" target="_blank" rel="noopener">github.com/jaydonchua8/x402-conform</a></p>` },
-    marketmaker: { label: 'Market maker', body: `
-      <p>A price-time priority matching engine and a market-making backtester with models for queue position and latency, written in pure Python.</p>
+    sift: { label: 'Sift', body: `
+      <p>A Chrome extension that gives your tabs purpose. You say what you want to get done, it grows into a tree of small steps, and you do one step at a time.</p>
       <ul>
-        <li><span class="t">Queue and latency</span><span class="d">My orders wait behind the size ahead of them, and quote changes take time to reach the book.</span></li>
-        <li><span class="t">Results</span><span class="d">Over 100 seeds per setting, 10 steps of latency cut mean PnL by about 22%.</span></li>
+        <li><span class="t">Your own chatbot</span><span class="d">Claude, ChatGPT or Gemini can plan the steps through a connector. It also works with none of them.</span></li>
+        <li><span class="t">Less clutter</span><span class="d">Finishing a step closes its tabs. Open something unrelated and it offers to save it for later.</span></li>
+        <li><span class="t">Private tabs stay private</span><span class="d">A chatbot only sees titles, never page text or addresses, and email, bank and health tabs are hidden.</span></li>
       </ul>
-      <p><a href="https://github.com/jaydonchua8/quant-mm" target="_blank" rel="noopener">github.com/jaydonchua8/quant-mm</a></p>` },
+      <p><a href="https://jaydonchua8.github.io/sift/" target="_blank" rel="noopener">jaydonchua8.github.io/sift</a></p>` },
     more: { label: 'More projects', body: `
       <ul>
         <li><span class="t">trajlint</span><span class="d">Sorts agent traces into keep, repair or drop.</span>
@@ -106,8 +107,8 @@
           <a href="https://github.com/jaydonchua8/snapcal" target="_blank" rel="noopener">github.com/jaydonchua8/snapcal</a></li>
         <li><span class="t">LeetStrat</span><span class="d">Practice choosing an approach before writing code.</span>
           <a href="https://github.com/jaydonchua8/leetstrat" target="_blank" rel="noopener">github.com/jaydonchua8/leetstrat</a></li>
-        <li><span class="t">layerblame</span><span class="d">Finds which Dockerfile line broke the build cache.</span>
-          <a href="https://github.com/jaydonchua8/layerblame" target="_blank" rel="noopener">github.com/jaydonchua8/layerblame</a></li>
+        <li><span class="t">Market maker</span><span class="d">A matching engine and market-making backtester that model queue position and latency.</span>
+          <a href="https://github.com/jaydonchua8/quant-mm" target="_blank" rel="noopener">github.com/jaydonchua8/quant-mm</a></li>
       </ul>` },
     experience: { label: 'Experience', body: `
       <ul>
@@ -128,7 +129,7 @@
   const PIECES = [
     { key: 'about',       kind: 'king',   sprite: 'king',   dark: false },
     { key: 'x402',        kind: 'bishop', sprite: 'bishop', dark: false },
-    { key: 'marketmaker', kind: 'knight', sprite: 'knight', dark: true },
+    { key: 'sift', kind: 'knight', sprite: 'knight', dark: true },
     { key: 'orderbook',   kind: 'rook',   sprite: 'rook',   dark: true },
     { key: 'more',        kind: 'rook',   sprite: 'rook_w', dark: false },
     { key: 'contact',     kind: 'pawn',   sprite: 'pawn',   dark: true },
@@ -138,13 +139,13 @@
   // Starting squares. 'wide' follows the reference composition; 'tall' fits a phone in portrait.
   const LAYOUTS = {
     wide: {
-      tiles: { about: [4, 3], x402: [1, 3], marketmaker: [4, 0], orderbook: [2, 6], more: [5, 7], contact: [6, 4], experience: [7, 1] },
+      tiles: { about: [4, 3], x402: [1, 3], sift: [4, 0], orderbook: [2, 6], more: [5, 7], contact: [6, 4], experience: [7, 1] },
       books: [3, 4], bunny: [5, 5],
       anchor: () => ({ x: 38, y: 133, sx: AW / 2, sy: AH / 2 + 17 }),   // king square at the reference spot
       light: [-22, -23], radius: [248, 160]
     },
     tall: {
-      tiles: { marketmaker: [1, 1], experience: [0, 3], x402: [3, 0], about: [4, 4], orderbook: [4, 7], contact: [7, 4], more: [7, 7] },
+      tiles: { sift: [1, 1], experience: [0, 3], x402: [3, 0], about: [4, 4], orderbook: [4, 7], contact: [7, 4], more: [7, 7] },
       books: [2, 4], bunny: [4, 2],
       anchor: () => ({ x: 0, y: 92, sx: AW / 2, sy: AH / 2 }),
       light: [0, 40], radius: [310, 200]
@@ -320,7 +321,7 @@
     about: ['..#..#..#..', '..##.#.##..', '..#######..', '.#.......#.', '#.........#', '#..#...#..#', '#..#...#..#', '#.........#', '#..#...#..#', '.#..###..#.', '..#######..'],
     orderbook: ['.#.........', '.#.......#.', '###......#.', '###.....###', '###..#..#.#', '###..#..#.#', '.#..###.###', '.#..###..#.', '....###..#.', '.....#.....', '.....#.....'],
     x402: ['###########', '#.........#', '#.......#.#', '#......##.#', '#.#...##..#', '#.##.##...#', '#..###....#', '.#..#....#.', '..#.....#..', '...#...#...', '....###....'],
-    marketmaker: ['.....#.....', '....###....', '.#########.', '.#.......#.', '##.##.##.##', '##.##.##.##', '.#.......#.', '.#.#...#.#.', '.#..###..#.', '.#.......#.', '.#########.'],
+    sift: ['.....#.....', '....###....', '.#..###..#.', '###..#..###', '###..#..###', '.#...#...#.', '..#..#..#..', '...#.#.#...', '....###....', '.....#.....', '.....#.....'],
     more: ['.....#.....', '....###....', '...##.##...', '...#...#...', '...#.#.#...', '...#...#...', '..##...##..', '.#.#...#.#.', '.#.#####.#.', '...#.#.#...', '....#.#....'],
     experience: ['...#####...', '...#...#...', '###########', '#.........#', '#..#...#..#', '#..#...#..#', '#.........#', '#..#...#..#', '#...###...#', '#.........#', '###########'],
     contact: ['.#########.', '.#..###..#.', '.#.......#.', '.#..#.#..#.', '.#.......#.', '.#.#...#.#.', '.#..###..#.', '.#.......#.', '.#.......#.', '.#...#...#.', '.#########.'],
