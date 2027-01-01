@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stopgap: what you'd really lose if your stop gets hit</title>
+<meta name="description" content="A trade ticket that picks your size from the price you'd really get out at, not the price on your stop.">
+<meta property="og:title" content="Stopgap">
+<meta property="og:description" content="A trade ticket that picks your size from the price you'd really get out at, not the price on your stop.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23f4f8f5'/%3E%3Cpath d='M4 11h24' stroke='%23c9261f' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M7 15l-1 7M12 15l-2 11M17 15l-1 5M22 15l-2 9M27 15l-1 6' stroke='%23c9261f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/recursive-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <p class="name">Stopgap</p>
+  <nav aria-label="On this page">
+    <a href="#check">Does it work?</a>
+    <a href="#how">How it works</a>
+    <a href="https://github.com/jaydonchua8/jaydonchua8.github.io/tree/main/stopgap">Code</a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>See what you'd really lose if your stop gets hit.</h1>
+    <p>A stop doesn't sell at its price. It sells at whatever's left when it goes off, and a bigger order gets worse prices. Drag the lines, and the ticket picks a size that keeps the real loss inside your limit.</p>
+  </section>
+
+  <div class="bar">
+    <div class="pick" role="group" aria-label="Stock" id="stocks"></div>
+    <div class="pick" role="group" aria-label="Minutes in each bar" id="frames"></div>
+    <div class="pick" role="group" aria-label="Speed" id="speeds"></div>
+  </div>
+
+  <div class="desk">
+    <figure class="chart">
+      <div class="sheet" id="sheet">
+        <canvas id="canvas" role="img" aria-label="Price chart of a simulated stock, with your entry, stop and target"></canvas>
+        <div class="line target" id="target" role="slider" tabindex="0" aria-label="Target price" aria-orientation="vertical"><span class="say"></span><span class="tag"></span></div>
+        <div class="line entry" id="entry" role="slider" tabindex="0" aria-label="Entry price" aria-orientation="vertical"><span class="say"></span><span class="tag"></span></div>
+        <div class="line stop" id="stop" role="slider" tabindex="0" aria-label="Stop price" aria-orientation="vertical"><span class="say"></span><span class="tag"></span></div>
+        <div class="likely" id="likely"><span class="tag"></span></div>
+        <div class="read" id="read" hidden></div>
+      </div>
+      <figcaption>Each red mark at your stop is one of the last 200 times the price made <span id="which">a new low</span>. Its length is how far past your stop you'd have been filled. The grey bars on the right are orders waiting at each price. <span class="mouse">Drag across the chart to measure a move. </span>The market is simulated.</figcaption>
+    </figure>
+
+    <form class="ticket" id="ticket" novalidate>
+      <div class="pick wide" role="group" aria-label="Side" id="sides">
+        <button type="button" data-side="1">Buy</button><button type="button" data-side="-1">Sell short</button>
+      </div>
+      <fieldset class="prices">
+        <legend class="off">Prices</legend>
+        <label>Entry <input id="in-entry" inputmode="decimal" autocomplete="off" placeholder="Now"></label>
+        <label>Stop <input id="in-stop" inputmode="decimal" autocomplete="off"></label>
+        <label>Target <input id="in-target" inputmode="decimal" autocomplete="off"></label>
+      </fieldset>
+      <div class="risk">
+        <label for="in-risk">Most I'm willing to lose</label>
+        <input id="in-risk" inputmode="numeric" autocomplete="off">
+        <div class="presets" role="group" aria-label="Risk presets" id="presets"></div>
+      </div>
+
+      <div class="answer">
+        <p class="size"><output id="size"></output></p>
+        <p id="lose"></p>
+        <div class="versus" id="versus">
+          <div class="row"><span>This size</span><i class="mine"></i><b id="v-mine"></b></div>
+          <div class="row"><span>Usual size</span><i class="usual"></i><b id="v-usual"></b></div>
+          <p id="v-why"></p>
+        </div>
+      </div>
+
+      <div class="says" id="problems" aria-live="polite"></div>
+      <button class="send" id="send" type="submit"></button>
+
+      <div class="holding" id="holding" hidden>
+        <p id="hold"></p>
+        <div><button type="button" id="skip">Skip ahead to the exit</button><button type="button" id="close"></button></div>
+      </div>
+      <div class="ended" id="ended" aria-live="polite" hidden></div>
+    </form>
+  </div>
+
+  <div class="below">
+    <section aria-labelledby="break-h">
+      <h2 id="break-h">Try to break it</h2>
+      <div class="tries" id="tries">
+        <button type="button" data-try="side">Put the stop on the wrong side</button>
+        <button type="button" data-try="huge">Risk way too much</button>
+        <button type="button" data-try="halt" id="halt">Halt trading</button>
+        <button type="button" data-try="pull" id="pull">Make the buyers disappear</button>
+      </div>
+      <p class="keys"><kbd>B</kbd> buy <kbd>S</kbd> short <kbd>1</kbd> to <kbd>4</kbd> risk <kbd>Enter</kbd> send <kbd>X</kbd> close <kbd>Space</kbd> pause. Click a line, then use the arrow keys.</p>
+    </section>
+    <section aria-labelledby="log-h">
+      <h2 id="log-h">What happened</h2>
+      <ol class="log" id="log"></ol>
+    </section>
+  </div>
+
+  <section class="check" id="check" aria-labelledby="check-h">
+    <h2 id="check-h">Does it work?</h2>
+    <p id="check-say"></p>
+    <div id="strips"></div>
+  </section>
+
+  <section class="how" id="how" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <div class="cols">
+      <p>The usual size is your risk divided by the distance to your stop. That only works if you get out exactly at your stop, and there are two reasons you usually don't. The price can jump past it, and your own order uses up the best prices as it fills.</p>
+      <p>So Stopgap replays your order. It remembers the last 200 times the price made a new low and the orders that were left right after. It sells your shares into all 200, takes the average, and finds the biggest size whose loss still fits your limit. If you already hold shares, they count too.</p>
+      <p>The first version counted every drop. A test showed it guessing 1.4 cents past the stop when the real answer was 2.6. A stop sits under the recent prices, so only a new low can reach it. Counting only those fixed it.</p>
+      <p>It leaves out fees, hidden orders, and gaps overnight. The market here is made up, so the numbers check the math. They don't tell you what a real stock would do.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Made by <a href="https://jaydonchua8.github.io/">Jaydon Chua</a> with Claude Code. Nothing here is trading advice.</p>
+</footer>
+<noscript><p class="noscript">The chart needs JavaScript to run.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
